@@ -21,12 +21,12 @@ main{max-width:640px;margin:-18px auto 40px;padding:0 12px}
 .card{background:var(--c);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
 h2{margin:0 0 10px;font-size:18px}
 label{display:block;font-size:13px;color:var(--m);margin:10px 0 4px}
-input,select,textarea{width:100%;padding:11px;border:1.5px solid #d9d9cf;border-radius:10px;font:inherit;background:#fff}
+input,select,textarea{width:100%;max-width:100%;padding:11px;border:1.5px solid #d9d9cf;border-radius:10px;font:inherit;background:#fff}
 input:focus{outline:none;border-color:var(--g)}
 button{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--g);color:#fff;cursor:pointer;font-weight:700}
 button.sec{background:#e8efe9;color:var(--g2)}button.warn{background:#fbe4e4;color:var(--r)}button.y{background:var(--y);color:#3a2c00}
 button:active{transform:scale(.97)}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:0}
 .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{background:#e8efe9;border-radius:20px;padding:5px 12px;font-size:14px;display:flex;gap:6px;align-items:center}
 .chip b{cursor:pointer;color:var(--r)}
@@ -250,7 +250,7 @@ function report(){
 }
 $("bak").onclick=()=>{const b=new Blob([JSON.stringify(ro?{cur:"c1",l:{c1:st}}:db)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="gam3eya-backup.json";a.click()};
 $("rstr").onclick=()=>$("rf").click();
-$("rf").onchange=()=>{const f=$("rf").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!x||typeof x!=="object"||!isObj(x.l))throw 0;let c=0;Object.keys(x.l).forEach(k=>{const id="c"+Date.now()+Math.random().toString(36).slice(2,6);const _s=saneSt(x.l[k]);if(!_s)return;db.l[id]=_s;db.cur=id;c++});localStorage.setItem(KEY+"_db",JSON.stringify(db));alert("اتسترجع "+c+" جمعية");location.hash="";location.reload()}catch(e){alert("الملف ده مش نسخة جمعيتي")}};rd.readAsText(f)};
+$("rf").onchange=()=>{const f=$("rf").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!x||typeof x!=="object"||!isObj(x.l))throw 0;let c=0;Object.keys(x.l).forEach(k=>{const id="c"+Date.now()+Math.random().toString(36).slice(2,6);const _s=saneSt(x.l[k]);if(!_s)return;db.l[id]=_s;db.cur=id;c++});localStorage.setItem(KEY+"_db",JSON.stringify(db));alert("اتسترجع "+c+" جمعية");location.hash="";location.reload()}catch(e){toast("الملف ده مش نسخة جمعيتي")}};rd.readAsText(f)};
 $("cp").onclick=()=>{loadDb();const id="c"+Date.now()+Math.random().toString(36).slice(2,6);db.l[id]=JSON.parse(JSON.stringify(st));db.cur=id;localStorage.setItem(KEY+"_db",JSON.stringify(db));location.href=location.pathname};
 function shareC(c,name,text){c.toBlob(async b=>{const f=new File([b],name,{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text||st.n});return}}catch(e){}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click()})}
 function mk(W,H){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.direction="rtl";x.textAlign="right";x.fillStyle="#fffdf6";x.fillRect(0,0,W,H);x.fillStyle="#0f7b5f";x.fillRect(0,0,W,120);x.fillStyle="#f5b82e";x.fillRect(0,120,W,8);return [c,x]}
@@ -315,12 +315,12 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 </script>
 <!-- muse-fix: localStorage export/import -->
 <div style="margin:12px;text-align:center">
- <button onclick="museExportLS()">تصدير البيانات</button>
- <label style="cursor:pointer">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
+ <button onclick="museExportLS()" style="min-height:44px;padding:10px 18px">تصدير البيانات</button>
+ <label style="cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:10px 18px">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
 </div>
 <script>
 function museExportLS(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);d[k]=localStorage.getItem(k);}var b=new Blob([JSON.stringify(d)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();}
-function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){alert('ملف غير صالح');}};r.readAsText(f);}
+function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('bad');Object.keys(d).forEach(function(k){localStorage.setItem(k,d[k]);});location.reload();}catch(e){toast('ملف غير صالح');}};r.readAsText(f);}
 </script>
 <!-- زر تثبيت التطبيق (PWA) -->
 <button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
