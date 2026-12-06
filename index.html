@@ -133,7 +133,10 @@ $("gstart").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}
 let db={cur:null,l:{}};
-function loadDb(){try{const s=localStorage.getItem(KEY+"_db");if(s)db=JSON.parse(s);else{const o=localStorage.getItem(KEY);if(o){const x=JSON.parse(o);db={cur:"c1",l:{c1:x}}}}}catch(e){}}
+function isObj(v){return v!==null&&typeof v==="object"&&!Array.isArray(v)}
+function saneSt(st){if(!isObj(st))return null;if(!Array.isArray(st.m)||!Array.isArray(st.o))return null;st.m=st.m.map(v=>String(v));st.o=st.o.map(v=>+v||0);st.p=isObj(st.p)?st.p:{};st.r=isObj(st.r)?st.r:{};st.ph=isObj(st.ph)?st.ph:{};st.s=isObj(st.s)?st.s:{};st.a=+st.a||0;st.n=String(st.n||"الجمعية");st.start=String(st.start||"");st.sd=String(st.sd||"");st.d=+st.d||1;st.fee=+st.fee||0;st.q=String(st.q||"");return st}
+function saneDb(d){if(!isObj(d)||!isObj(d.l))return{cur:null,l:{}};const l={};Object.keys(d.l).forEach(k=>{const s=saneSt(d.l[k]);if(s)l[k]=s});return{cur:(typeof d.cur==="string"&&l[d.cur])?d.cur:(Object.keys(l)[0]||null),l}}
+function loadDb(){try{const s=localStorage.getItem(KEY+"_db");if(s){db=saneDb(JSON.parse(s))}else{const o=localStorage.getItem(KEY);if(o){const x=saneSt(JSON.parse(o));db=x?{cur:"c1",l:{c1:x}}:{cur:null,l:{}}}}}catch(e){db={cur:null,l:{}};try{localStorage.removeItem(KEY+"_db")}catch(_){}}}
 let hist=[];function snap(){hist.push(JSON.stringify({p:st.p,r:st.r,o:st.o}));if(hist.length>30)hist.shift()}
 function save(){if(ro)return;try{if(!db.cur)db.cur="c"+Date.now()+Math.random().toString(36).slice(2,6);db.l[db.cur]=st;localStorage.setItem(KEY+"_db",JSON.stringify(db))}catch(e){}}
 function fillSw(){const ids=Object.keys(db.l);$("sw").innerHTML=ids.map(i=>`<option value="${i}" ${i===db.cur?"selected":""}>${esc(db.l[i].n)}</option>`).join("")||"<option>لا توجد جمعيات</option>"}
@@ -247,7 +250,7 @@ function report(){
 }
 $("bak").onclick=()=>{const b=new Blob([JSON.stringify(ro?{cur:"c1",l:{c1:st}}:db)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="gam3eya-backup.json";a.click()};
 $("rstr").onclick=()=>$("rf").click();
-$("rf").onchange=()=>{const f=$("rf").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!x.l)throw 0;let c=0;Object.keys(x.l).forEach(k=>{const id="c"+Date.now()+Math.random().toString(36).slice(2,6);db.l[id]=x.l[k];db.cur=id;c++});localStorage.setItem(KEY+"_db",JSON.stringify(db));alert("اتسترجع "+c+" جمعية");location.hash="";location.reload()}catch(e){alert("الملف ده مش نسخة جمعيتي")}};rd.readAsText(f)};
+$("rf").onchange=()=>{const f=$("rf").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!x||typeof x!=="object"||!isObj(x.l))throw 0;let c=0;Object.keys(x.l).forEach(k=>{const id="c"+Date.now()+Math.random().toString(36).slice(2,6);const _s=saneSt(x.l[k]);if(!_s)return;db.l[id]=_s;db.cur=id;c++});localStorage.setItem(KEY+"_db",JSON.stringify(db));alert("اتسترجع "+c+" جمعية");location.hash="";location.reload()}catch(e){alert("الملف ده مش نسخة جمعيتي")}};rd.readAsText(f)};
 $("cp").onclick=()=>{loadDb();const id="c"+Date.now()+Math.random().toString(36).slice(2,6);db.l[id]=JSON.parse(JSON.stringify(st));db.cur=id;localStorage.setItem(KEY+"_db",JSON.stringify(db));location.href=location.pathname};
 function shareC(c,name,text){c.toBlob(async b=>{const f=new File([b],name,{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text||st.n});return}}catch(e){}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click()})}
 function mk(W,H){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.direction="rtl";x.textAlign="right";x.fillStyle="#fffdf6";x.fillRect(0,0,W,H);x.fillStyle="#0f7b5f";x.fillRect(0,0,W,120);x.fillStyle="#f5b82e";x.fillRect(0,120,W,8);return [c,x]}
@@ -303,7 +306,7 @@ $("prt").onclick=()=>{document.querySelectorAll(".mb").forEach(b=>b.classList.re
 $("rst").onclick=()=>{if(confirm("متأكد؟ هتمسح الجمعية دي من الموبايل ده.")){delete db.l[db.cur];db.cur=Object.keys(db.l)[0]||null;localStorage.setItem(KEY+"_db",JSON.stringify(db));location.hash="";location.reload()}};
 (function init(){
  const m=location.hash.match(/^#v=(.+)$/);
- if(m){try{st=dec(m[1]);ro=true;$("ro").classList.remove("hide");show();return}catch(e){}}
+ if(m){try{st=saneSt(dec(m[1]));if(!st)throw 0;ro=true;$("ro").classList.remove("hide");show();return}catch(e){}}
  loadDb();fillSw();if(db.cur&&db.l[db.cur]){st=db.l[db.cur];show()}
 })();
 $("shapp").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("جرّب جمعيتي: دفتر الجمعية بتاعنا. قرعة، مين دفع ومين لسه، وكشف جاهز للجروب. ببلاش وبدون تسجيل:\n"+location.origin+location.pathname),"_blank");
