@@ -88,6 +88,7 @@ body.dk .tabs button{background:#26403a;color:#bfe9d9}body.dk .tabs button.on{ba
 <select id="ord"><option value="rand">قرعة عشوائية 🎲</option><option value="list">زي ترتيب الكتابة</option></select>
 <label>غرامة التأخير لكل فترة تأخير (جنيه، اختياري)</label><input id="gfee" type="number" inputmode="numeric" placeholder="0">
 <label>شروط وملاحظات الجمعية (اختياري)</label><textarea id="grules" rows="2" placeholder="مثلاً: التأخير بعد يوم ٥ بغرامة ٥٠ جنيه. الأمين: أحمد"></textarea>
+<p id="gerr" class="hint" role="alert" style="color:#b91c1c;font-weight:700;font-size:13px;min-height:18px"></p>
 <button id="go" style="width:100%;margin-top:14px">ابدأ الجمعية</button>
 <button id="demo" class="sec" style="width:100%;margin-top:8px">🎯 جرّب بمثال جاهز</button>
 </section>
@@ -164,10 +165,18 @@ $("demo").onclick=()=>{const m=["أحمد","سارة","محمود","منى","ي�
  const d0=new Date(now.getFullYear(),now.getMonth()-1,1);
  st={n:"جمعية الشلة (مثال)",a:1000,start:d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0"),m:m,o:[2,0,4,1,5,3,1],s:{"سارة":2},p:p,r:{0:1},ph:{"يوسف":"01012345678"},d:1};
  db.cur=null;save();fillSw();show();window.scrollTo(0,0)};
+function gErr(t,focusId){const e=$("gerr");e.textContent=t?"⚠️ "+t:"";if(t){e.scrollIntoView({behavior:"smooth",block:"center"});if(focusId)$(focusId).focus()}return !!t}
 $("go").onclick=()=>{
  const amt=+$("gamt").value;
- if(names.length<2)return alert("ضيف عضوين على الأقل");
- if(!(amt>0))return alert("اكتب المبلغ الشهري");
+ const fee=+$("gfee").value||0;
+ let totalShares=0;names.forEach(u=>totalShares+=shares[u]||1);
+ if(names.length<2)return gErr("ضيف عضوين على الأقل","nm");
+ if(names.length>200)return gErr("عدد الأعضاء كبير قوي (أكتر من ٢٠٠) — راجع الأسماء","nm");
+ if(totalShares>400)return gErr("عدد الحصص الكلي كبير قوي (أكتر من ٤٠٠ حصة) — راجع الحصص","nm");
+ if(!(amt>0))return gErr("اكتب المبلغ الشهري","gamt");
+ if(amt>10000000)return gErr("المبلغ أكبر من ١٠ مليون — غالبًا صفر زيادة، راجع الرقم","gamt");
+ if(fee<0||fee>1000000)return gErr("غرامة التأخير لازم تكون بين صفر ومليون — راجع الرقم","gfee");
+ gErr("");
  const order=[];names.forEach((u,i)=>{for(let k=0;k<(shares[u]||1);k++)order.push(i)});
  const make=o=>{st={n:$("gname").value.trim()||"الجمعية",a:amt,start:$("gstart").value,m:names.slice(),o:o,p:{},r:{},ph:phones,d:+$("gdue").value,f:$("gfreq").value,fee:+$("gfee").value||0,sd:$("gsd").value,s:shares,q:$("grules").value.trim()};save();fillSw();show()};
  if($("ord").value==="rand"){
@@ -214,7 +223,7 @@ function renderMembers(){
   let dueN=0,okN=0;for(let mi=0;mi<=lastDue(ci);mi++){dueN++;if(st.p[mi+"_"+ui])okN++}const score=dueN?Math.round(okN/dueN*100):100;const badge=score===100?"🏅":score>=70?"👍":"⚠️";const pos=st.o.indexOf(ui),poss=st.o.map((x,i)=>x===ui?mlabel(i):null).filter(Boolean).join(" و");const ph=st.ph[u];
   h+=`<div class="mem"><div><b>${esc(u)}</b> <span class="sc ${score===100?"g":score>=70?"m":"b"}">${badge} التزام ${nf(score)}٪</span><small>دوره: ${poss} | دفع ${nf(paid)} من ${nf(k)}</small><small>${due?"متأخر عليه "+nf(due)+" "+U()+" = "+nf(due*st.a*sh(ui))+" ج"+(st.fee?" + غرامة "+nf(due*st.fee)+" ج = "+nf(due*(st.a*sh(ui)+st.fee))+" ج":""):"مفيش متأخرات ✅"}</small></div><div style="display:flex;gap:4px;align-items:center">${due&&ph?`<button data-rem="${ui}" class="y">⏰ فكّره</button>`:""}<button data-rc="${ui}" class="sec" title="إيصال">🧾</button>${st.o.map((x,p)=>x===ui?`<span class="mvb"><button class="sec" data-mv="${p}_-1" title="قدّم ${mlabel(p)}">▲</button><button class="sec" data-mv="${p}_1" title="أخّر ${mlabel(p)}">▼</button>${st.o.length>st.m.length?`<small class="hint">${nf(p+1)}</small>`:""}</span>`:"").join("")}</div></div>`});
  $("members").innerHTML=h}
-$("members").onclick=e=>{const mv=e.target.closest("[data-mv]");if(mv){const [a,dir]=mv.dataset.mv.split("_").map(Number);const b=a+dir;if(b<0||b>=st.o.length)return;if(st.r[a]||st.r[b])return alert("مينفعش تبدّل دور حد استلم خلاص");snap();[st.o[a],st.o[b]]=[st.o[b],st.o[a]];save();show();return}
+$("members").onclick=e=>{const mv=e.target.closest("[data-mv]");if(mv){const [a,dir]=mv.dataset.mv.split("_").map(Number);const b=a+dir;if(b<0||b>=st.o.length)return;if(st.r[a]||st.r[b])return toast("مينفعش تبدّل دور حد استلم خلاص");snap();[st.o[a],st.o[b]]=[st.o[b],st.o[a]];save();show();return}
  const b=e.target.closest("[data-rem]");if(!b)return;const ui=+b.dataset.rem,u=st.m[ui],n=st.m.length,ci=Math.min(curIdx(),K()-1);let due=0;for(let mi=0;mi<=lastDue(ci);mi++)if(!st.p[mi+"_"+ui])due++;
  const t=`السلام عليكم يا ${u}، تذكير بسيط بقسط ${st.n}: عليك ${nf(due)} ${U()} (${nf(due*st.a*sh(ui))} جنيه${st.fee?" + غرامة "+nf(due*st.fee):""}). ربنا يبارك فيك 🤝`;
  window.open("https://wa.me/"+String(st.ph[u]).replace(/^0/,"20").replace(/\D/g,"")+"?text="+encodeURIComponent(t),"_blank")};
@@ -263,7 +272,7 @@ $("members").addEventListener("click",e=>{const b=e.target.closest("[data-rc]");
  x.strokeStyle="#0f7b5f";x.lineWidth=4;x.beginPath();x.arc(110,430,62,0,7);x.stroke();x.fillStyle="#0f7b5f";x.font="bold 30px sans-serif";x.textAlign="center";x.fillText("تم الدفع",110,440);
  x.fillStyle="#6b7a75";x.font="18px sans-serif";x.fillText("رقم "+dn(String(mi+1)+"-"+String(ui+1))+" | جمعيتي",W/2+60,530);
  shareC(c,"receipt.png",st.m[ui]+" - "+mlabel(mi))});
-$("undo").onclick=()=>{if(!hist.length)return alert("مفيش حاجة تتراجع عنها");const h=JSON.parse(hist.pop());st.p=h.p;st.r=h.r;st.o=h.o;save();show()};
+$("undo").onclick=()=>{if(!hist.length)return toast("مفيش حاجة تتراجع عنها");const h=JSON.parse(hist.pop());st.p=h.p;st.r=h.r;st.o=h.o;save();show()};
 $("img").onclick=()=>{const n=st.m.length,ci=Math.min(Math.max(curIdx(),0),K()-1);const rows=st.m.map((u,i)=>[u,!!st.p[ci+"_"+i]]);
  const W=720,H=340+rows.length*58,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.direction="rtl";x.textAlign="right";
  x.fillStyle="#f4f1e8";x.fillRect(0,0,W,H);x.fillStyle="#0f7b5f";x.fillRect(0,0,W,150);
