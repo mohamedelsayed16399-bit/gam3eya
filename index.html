@@ -107,6 +107,7 @@ body.dk .tabs button{background:#26403a;color:#bfe9d9}body.dk .tabs button.on{ba
 <div class="card noprint">
 <h2>مشاركة</h2>
 <div class="row"><button id="wa" class="y">كشف على واتساب</button><button id="lnk" class="sec">نسخ رابط للقراءة</button></div>
+<div class="row" style="margin-top:8px"><button id="waFull" class="sec">📋 كشف الدورة كاملة على واتساب</button></div>
 <div class="row" style="margin-top:8px"><button id="bak" class="sec">💾 نسخة احتياطية</button><button id="rstr" class="sec">📂 استرجاع نسخة</button><input id="rf" type="file" accept=".json,application/json" class="hide"></div>
 <div class="row" style="margin-top:8px"><button id="ics" class="sec">📅 تقويم الموبايل</button><button id="csv" class="sec">تصدير Excel</button><button id="prt" class="sec">طباعة / PDF</button><button id="rst" class="warn">حذف الجمعية دي</button></div>
 <p class="hint" id="msg"></p>
@@ -272,6 +273,18 @@ $("img").onclick=()=>{const n=st.m.length,ci=Math.min(Math.max(curIdx(),0),K()-1
  x.fillStyle="#6b7a75";x.font="20px sans-serif";x.textAlign="center";x.fillText("جمعيتي",W/2,H-14);
  c.toBlob(async b=>{const f=new File([b],"gam3eya.png",{type:"image/png"});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:st.n});return}}catch(e){}
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="gam3eya.png";a.click()})};
+function fullReport(){
+ const n=st.m.length,k=K();
+ let t=`🤝 *${st.n} — كشف الدورة كاملة*\nالقبضة: ${nf(pot())} ج | ${nf(n)} أعضاء | ${nf(k)} ${U()}\n`;
+ let money=0;for(let mi=0;mi<k;mi++)st.m.forEach((_,u)=>{if(st.p[mi+"_"+u])money+=st.a*sh(u)});
+ t+=`اتجمع ${nf(money)} ج من ${nf(k*pot())} ج\n`;
+ for(let mi=0;mi<k;mi++){
+  const pc=paidCount(mi);
+  t+=`\n${nf(mi+1)}. ${mlabel(mi)} — يقبض: *${st.m[st.o[mi]]}* | دفع ${nf(pc)}/${nf(n)} | ${st.r[mi]?"استلم القبضة ✅":"لسه ما استلمش"}`;
+ }
+ return t;
+}
+$("waFull").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(fullReport()+"\n\nجمعيتي: "+location.origin+location.pathname),"_blank");
 $("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(report()+"\n\nجمعيتي: "+location.origin+location.pathname),"_blank");
 $("lnk").onclick=async()=>{
  const u=location.origin+location.pathname+"#v="+enc(st);
