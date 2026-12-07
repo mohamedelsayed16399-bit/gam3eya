@@ -301,7 +301,12 @@ $("waFull").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(fu
 $("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(report()+"\n\nجمعيتي: "+location.origin+location.pathname),"_blank");
 $("lnk").onclick=async()=>{
  const u=location.origin+location.pathname+"#v="+enc(st);
- try{await navigator.clipboard.writeText(u);$("msg").textContent="اتنسخ رابط القراءة ✅ ابعته في الجروب."}catch(e){prompt("انسخ الرابط:",u)}
+ try{await navigator.clipboard.writeText(u);$("msg").textContent="اتنسخ رابط القراءة ✅ ابعته في الجروب.";return;}catch(e){}
+ // SIM-FIX-5: no native prompt() — in-page copy box instead (clipboard API denied/blocked)
+ let box=document.getElementById("copyBox");
+ if(!box){box=document.createElement("input");box.id="copyBox";box.readOnly=true;box.style.cssText="width:100%;box-sizing:border-box;margin-top:8px;padding:12px;font-size:14px;direction:ltr;text-align:left;border:1px solid #888;border-radius:10px";$("msg").after(box);box.addEventListener("click",()=>{box.select();});}
+ box.value=u;box.style.display="block";box.focus();box.select();
+ try{document.execCommand("copy");$("msg").textContent="اتنسخ رابط القراءة ✅ ابعته في الجروب.";}catch(_){$("msg").textContent="المتصفح منع النسخ التلقائي — انسخ الرابط من الخانة دي 👇";}
 };
 $("prt").onclick=()=>{document.querySelectorAll(".mb").forEach(b=>b.classList.remove("hide"));print()};
 $("rst").onclick=()=>{if(confirm("متأكد؟ هتمسح الجمعية دي من الموبايل ده.")){delete db.l[db.cur];db.cur=Object.keys(db.l)[0]||null;localStorage.setItem(KEY+"_db",JSON.stringify(db));location.hash="";location.reload()}};
