@@ -59,7 +59,7 @@ body.dk .sc.g{background:#1f4a3a;color:#9ff0cf}body.dk .sc.m{background:#4a3f12;
 body.dk .tabs button{background:#26403a;color:#bfe9d9}body.dk .tabs button.on{background:var(--g);color:#fff}
 .mem{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed #cfd6d1;gap:8px}
 .sc{font-size:12px;border-radius:10px;padding:1px 8px;margin-right:6px;font-weight:700}.sc.g{background:#d9f3e6;color:#0a5a46}.sc.m{background:#fff1c9;color:#7a5a00}.sc.b{background:#fbe0e0;color:#a32727}.mvb{display:flex;gap:2px;align-items:center}
-.mem small{color:var(--m);display:block}.mem button{padding:7px 10px;font-size:13px;flex:none}
+.mem small{color:var(--m);display:block}.mem button{padding:7px 10px;font-size:13px;flex:none;min-height:44px;min-width:44px} /* SIM-FIX-6 (R6 item 12): member-row buttons were 33-36x34px @390 */
 .top{display:flex;gap:8px;margin-bottom:12px}.top select{flex:3}.top button{flex:1;padding:8px}
 .rc{font-size:12px;margin-top:6px;display:flex;align-items:center;gap:8px;color:var(--m)}
 @media print{header,button,.noprint{display:none!important}.month .mb{display:block!important}}
@@ -207,7 +207,7 @@ function show(){
   const rcv=st.m[st.o[mi]],pc=paidCount(mi),full=pc===n,isCur=mi===ci;
   const op=open.has(mi)||(isCur&&!open.has("x"+mi));
   h+=`<div class="month ${isCur?"cur":""} ${full?"done":""}"><div class="mh" data-m="${mi}"><span>${nf(mi+1)}. ${mlabel(mi)} <small>يقبض: <span class="recv">${esc(rcv)}</span></small></span><span>${full?"✅":nf(pc)+"/"+nf(n)}</span></div>
-  <div class="mb ${op?"":"hide"}">`+st.m.map((u,ui)=>`<div class="p"><span>${esc(u)}${sh(ui)>1?` <small class="hint">(${nf(sh(ui))} حصص | ${nf(st.a*sh(ui))} ج)</small>`:""}${ui===st.o[mi]?' <small class="hint">(بياخد)</small>':""}</span><div class="tg ${st.p[mi+"_"+ui]?"on":""}" data-k="${mi}_${ui}"></div></div>`).join("")+`<div class="rc"><button class="sec" data-all="${mi}" style="padding:5px 10px;font-size:12px">${full?"إلغاء الكل":"الكل دفع"}</button></div><div class="rc"><div class="tg ${st.r[mi]?"on":""}" data-r="${mi}"></div>${esc(rcv)} استلم القبضة؟</div><div class="hint" style="margin-top:6px">المطلوب ${nf(st.a)} ج للحصة | اتجمع ${nf(st.m.reduce((t,_,u)=>t+(st.p[mi+"_"+u]?st.a*sh(u):0),0))} من ${nf(pot())} ج</div></div></div>`;
+  <div class="mb ${op?"":"hide"}">`+st.m.map((u,ui)=>`<div class="p"><span>${esc(u)}${sh(ui)>1?` <small class="hint">(${nf(sh(ui))} حصص | ${nf(st.a*sh(ui))} ج)</small>`:""}${ui===st.o[mi]?' <small class="hint">(بياخد)</small>':""}</span><div class="tg ${st.p[mi+"_"+ui]?"on":""}" data-k="${mi}_${ui}"></div></div>`).join("")+`<div class="rc"><button class="sec" data-all="${mi}" style="padding:5px 10px;font-size:12px;min-height:44px">${full?"إلغاء الكل":"الكل دفع"}</button></div><div class="rc"><div class="tg ${st.r[mi]?"on":""}" data-r="${mi}"></div>${esc(rcv)} استلم القبضة؟</div><div class="hint" style="margin-top:6px">المطلوب ${nf(st.a)} ج للحصة | اتجمع ${nf(st.m.reduce((t,_,u)=>t+(st.p[mi+"_"+u]?st.a*sh(u):0),0))} من ${nf(pot())} ج</div></div></div>`;
  }
  $("months").innerHTML=h;
 }
