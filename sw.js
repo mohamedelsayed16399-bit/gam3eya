@@ -1,4 +1,4 @@
-const C = "gam3eya-v10";
+const C = "gam3eya-v11";
 const PREFIX = 'gam3eya-';
 function isOwnCache(k) { return k.startsWith(PREFIX) && k !== C; }
 const CORE = ["./", "./index.html", "./manifest.json", "./install.js", "./icon.svg", "./icon-192.png", "./icon-512.png"];
