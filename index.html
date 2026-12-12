@@ -78,7 +78,7 @@ body.dk .tabs button{background:#26403a;color:#bfe9d9}body.dk .tabs button.on{ba
 <label>اسم الجمعية</label><input id="gname" placeholder="مثلاً: جمعية الشلة">
 <label>الجمعية بتتدفع</label><select id="gfreq"><option value="m">شهري</option><option value="w">أسبوعي</option></select>
 <div class="row"><div><label>المبلغ لكل حصة في الدورة (جنيه)</label><input id="gamt" type="number" inputmode="numeric" placeholder="1000"></div>
-<div><label id="lst">تبدأ من شهر</label><input id="gstart" type="month"><input id="gsd" type="date" class="hide"></div></div>
+</div></div><div style="margin-top:2px"><label id="lst">تبدأ من شهر</label><span class="dsel2" id="gmWrap"><select id="gmSel" aria-label="شهر البداية"></select><select id="gySel" aria-label="سنة البداية"></select></span><span class="dsel3 hide" id="gdWrap"><select id="gdSel" aria-label="يوم البداية"></select><select id="gmSel2" aria-label="شهر البداية"></select><select id="gySel2" aria-label="سنة البداية"></select></span><input id="gstart" type="hidden"><input id="gsd" type="hidden"></div>
 <div id="duew"><label>ميعاد القسط كل شهر (يوم)</label><select id="gdue"></select></div>
 <label>الأعضاء (اكتب الاسم. لو واحد واخد حصتين اكتب سارة x2. ولو عايز تفكّره على واتساب اكتب رقمه: سارة 01012345678)</label>
 <div class="row"><input id="nm" placeholder="اسم العضو" style="flex:3"><button id="addn" class="sec" style="flex:1">+ إضافة</button></div>
@@ -128,9 +128,25 @@ const KEY="gam3eya_v1";
 let shares={},phones={},st=null,names=[],ro=false,open=new Set();
 const now=new Date();
 $("gsd").value=now.toISOString().slice(0,10);
-$("gamt").oninput=updPrev;$("gfreq").onchange=()=>{updPrev();const w=$("gfreq").value==="w";$("gstart").classList.toggle("hide",w);$("gsd").classList.toggle("hide",!w);$("duew").classList.toggle("hide",w);$("lst").textContent=w?"تبدأ من يوم":"تبدأ من شهر"};
+$("gamt").oninput=updPrev;$("gfreq").onchange=()=>{updPrev();const w=$("gfreq").value==="w";$("gmWrap").classList.toggle("hide",w);$("gdWrap").classList.toggle("hide",!w);$("duew").classList.toggle("hide",w);$("lst").textContent=w?"تبدأ من يوم":"تبدأ من شهر"};
 $("gdue").innerHTML=Array.from({length:28},(_,i)=>`<option value="${i+1}" ${i===0?"selected":""}>يوم ${i+1}</option>`).join("");
 $("gstart").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+const AR_M=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const YRS=Array.from({length:6},(_,i)=>now.getFullYear()+i);
+const mkSel=(el,vals,fmt,cur)=>{el.innerHTML=vals.map(v=>`<option value="${v}"${String(v)===String(cur)?" selected":""}>${fmt(v)}</option>`).join("")};
+mkSel($("gmSel"),[1,2,3,4,5,6,7,8,9,10,11,12],v=>AR_M[v-1],now.getMonth()+1);
+mkSel($("gmSel2"),[1,2,3,4,5,6,7,8,9,10,11,12],v=>AR_M[v-1],now.getMonth()+1);
+mkSel($("gySel"),YRS,v=>String(v),now.getFullYear());
+mkSel($("gySel2"),YRS,v=>String(v),now.getFullYear());
+mkSel($("gdSel"),Array.from({length:31},(_,i)=>i+1),v=>String(v),now.getDate());
+const p2=n=>String(n).padStart(2,"0");
+function syncM(){$("gstart").value=$("gySel").value+"-"+p2($("gmSel").value)}
+function syncD(){const y=+$("gySel2").value,m=+$("gmSel2").value,last=new Date(y,m,0).getDate();
+ if(+$("gdSel").value>last)$("gdSel").value=last;
+ $("gsd").value=y+"-"+p2(m)+"-"+p2($("gdSel").value)}
+$("gmSel").onchange=$("gySel").onchange=()=>{syncM();updPrev()};
+$("gdSel").onchange=$("gmSel2").onchange=$("gySel2").onchange=()=>{syncD();updPrev()};
+syncM();syncD();
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}
 let db={cur:null,l:{}};
@@ -339,5 +355,11 @@ function museImportLS(inp){var f=inp.files[0];if(!f)return;var r=new FileReader(
   </ul>
 </div>
 <script src="./install.js" defer></script>
+<style id="native-dark">
+:root{color-scheme:light}
+select option{background:#ffffff;color:#1d2b27}
+input[type="checkbox"],input[type="radio"]{accent-color:#0f766e}
+</style>
+<style id="arabic-date">.dsel2,.dsel3{display:flex;gap:5px;align-items:center;flex-wrap:nowrap}.dsel2 select,.dsel3 select{min-width:0;padding:11px 6px;font-size:14px}#gmSel{flex:1 1 auto}#gySel{flex:0 0 86px}#gdSel{flex:0 0 54px}#gmSel2{flex:1 1 auto}#gySel2{flex:0 0 74px}.dsel2.hide,.dsel3.hide{display:none}</style>
 </body>
 </html>
