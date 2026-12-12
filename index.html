@@ -211,13 +211,13 @@ function show(){
  const n=st.m.length,k=K(),ci=curIdx();
  $("title").textContent=st.n+" | "+nf(n)+" أعضاء"+(k!==n||st.f==="w"?" | "+nf(k)+" "+U():"");
  $("s1").textContent=nf(pot())+" ج";
- $("s2").textContent=ci<0?"لسه":ci>=k?"خلصت":nf(ci+1)+" من "+nf(k);
  let late=0;for(let mi=0;mi<k&&mi<=lastDue(ci);mi++)late+=n-paidCount(mi);
+ $("s2").textContent=ci<0?"لسه":(ci>=k?(late>0?"متأخرة":"خلصت"):nf(ci+1)+" من "+nf(k));
  $("s3").textContent=nf(late);
  let money=0;for(let mi=0;mi<k;mi++)st.m.forEach((_,u)=>{if(st.p[mi+"_"+u])money+=st.a*sh(u)});
  const allm=k*pot();
  $("bar").style.width=Math.round(money/allm*100)+"%";
- $("barT").innerHTML="اتجمع "+nf(money)+" ج من "+nf(allm)+" ج<br><b>"+dueLine(ci,k)+"</b>";
+ $("barT").innerHTML="اتجمع "+nf(money)+" ج من "+nf(allm)+" ج<br><b>"+(ci>=k&&late>0?"الجدول خلص — فاضل "+nf(late)+" حصة ما اتدفعتش ⚠️":dueLine(ci,k))+"</b>";
  let h="";
  for(let mi=0;mi<k;mi++){
   const rcv=st.m[st.o[mi]],pc=paidCount(mi),full=pc===n,isCur=mi===ci;
